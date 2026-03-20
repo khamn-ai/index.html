@@ -1,0 +1,275 @@
+```
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>桃園白牌叫車平台 - 專業調度版</title>
+    
+    <!-- CSS 樣式區 -->
+    <style>
+        :root {
+            --bg-deep: #05070a;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --neon-blue: #00f2ff;
+            --neon-green: #39ff14;
+            --neon-red: #ff3131;
+            --neon-gold: #ffdf00;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* 防止手機端不必要的捲動 */
+        }
+
+        /* 背景流光效果 */
+        body::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 242, 255, 0.05) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        /* 頂部狀態列 */
+        .app-bar {
+            padding: 24px 20px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 0%, var(--neon-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 六宮格容器 */
+        .grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 15px;
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* 單個宮格樣式 */
+        .grid-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: white;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .grid-item:active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--neon-blue);
+        }
+
+        /* 圖示容納器 */
+        .icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            font-size: 24px;
+            position: relative;
+        }
+
+        /* 標籤文字 */
+        .label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .sub-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* 1. 開工 (綠色) */
+        .item-1 .icon-box { background: rgba(57, 255, 20, 0.15); color: var(--neon-green); border: 1px solid rgba(57, 255, 20, 0.3); }
+        .item-1:active { box-shadow: 0 0 20px rgba(57, 255, 20, 0.2); }
+
+        /* 2. 下班 (紅色) */
+        .item-2 .icon-box { background: rgba(255, 49, 49, 0.15); color: var(--neon-red); border: 1px solid rgba(255, 49, 49, 0.3); }
+        .item-2:active { box-shadow: 0 0 20px rgba(255, 49, 49, 0.2); }
+
+        /* 3. 排程 (藍色) */
+        .item-3 .icon-box { background: rgba(0, 242, 255, 0.15); color: var(--neon-blue); border: 1px solid rgba(0, 242, 255, 0.3); }
+        .item-3:active { box-shadow: 0 0 20px rgba(0, 242, 255, 0.2); }
+
+        /* 4. 訂閱 (金色) */
+        .item-4 .icon-box { background: rgba(255, 223, 0, 0.15); color: var(--neon-gold); border: 1px solid rgba(255, 223, 0, 0.3); }
+        .item-4:active { box-shadow: 0 0 20px rgba(255, 223, 0, 0.2); }
+
+        /* 5. 回報 (紫色) */
+        .item-5 .icon-box { background: rgba(168, 85, 247, 0.15); color: #a855f7; border: 1px solid rgba(168, 85, 247, 0.3); }
+        .item-5:active { box-shadow: 0 0 20px rgba(168, 85, 247, 0.2); }
+
+        /* 6. 客服 (銀色) */
+        .item-6 .icon-box { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+        .item-6:active { box-shadow: 0 0 20px rgba(148, 163, 184, 0.2); }
+
+        /* 底部資訊 */
+        .footer-info {
+            padding: 20px 30px;
+            background: rgba(255, 255, 255, 0.02);
+            border-top: 1px solid var(--card-border);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 1.2rem; font-weight: 700; color: var(--neon-blue); }
+        .stat-label { font-size: 0.7rem; color: var(--text-secondary); margin-top: 4px; }
+
+        /* 數位益翔風格裝飾：掃描線 */
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 242, 255, 0.1);
+            position: absolute;
+            top: 0;
+            animation: moveScan 8s linear infinite;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        @keyframes moveScan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scanline"></div>
+
+    <header class="app-bar">
+        <div class="brand">TAOYUAN ELITE</div>
+        <div style="font-size: 0.8rem; background: rgba(57, 255, 20, 0.1); padding: 4px 10px; border-radius: 10px; color: var(--neon-green); border: 1px solid var(--neon-green);">
+            ● 守護桃園
+        </div>
+    </header>
+
+    <div style="padding: 0 25px; margin-bottom: 5px;">
+        <h2 style="margin: 0; font-size: 1.6rem;">今日營運控制台</h2>
+        <p style="margin: 5px 0 0; color: var(--text-secondary); font-size: 0.85rem;">追求卓越，創造未來</p>
+    </div>
+
+    <!-- HTML 結構區：六宮格 -->
+    <div class="grid">
+        <!-- 1. 開工 -->
+        <div class="grid-item item-1" onclick="handleAction('開工')">
+            <div class="icon-box">⚡</div>
+            <div class="label">開工</div>
+            <div class="sub-label">接單模式 ON</div>
+        </div>
+
+        <!-- 2. 下班 -->
+        <div class="grid-item item-2" onclick="handleAction('下班')">
+            <div class="icon-box">🛑</div>
+            <div class="label">下班</div>
+            <div class="sub-label">結算今日數據</div>
+        </div>
+
+        <!-- 3. 排程 -->
+        <div class="grid-item item-3" onclick="handleAction('排程')">
+            <div class="icon-box">📅</div>
+            <div class="label">排程</div>
+            <div class="sub-label">預約單管理</div>
+        </div>
+
+        <!-- 4. 訂閱 -->
+        <div class="grid-item item-4" onclick="handleAction('訂閱')">
+            <div class="icon-box">💎</div>
+            <div class="label">訂閱</div>
+            <div class="sub-label">VIP 功能權限</div>
+        </div>
+
+        <!-- 5. 回報 -->
+        <div class="grid-item item-5" onclick="handleAction('回報')">
+            <div class="icon-box">⚠️</div>
+            <div class="label">回報</div>
+            <div class="sub-label">即時異常反映</div>
+        </div>
+
+        <!-- 6. 客服 -->
+        <div class="grid-item item-6" onclick="handleAction('客服')">
+            <div class="icon-box">🎧</div>
+            <div class="label">客服</div>
+            <div class="sub-label">24H 專人支援</div>
+        </div>
+    </div>
+
+    <!-- 底部資訊 -->
+    <div class="footer-info">
+        <div class="stat-item">
+            <div class="stat-value">12</div>
+            <div class="stat-label">今日單數</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">$1,850</div>
+            <div class="stat-label">預估收入</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">98%</div>
+            <div class="stat-label">好評率</div>
+        </div>
+    </div>
+
+    <!-- JS 腳本區 -->
+    <script>
+        function handleAction(actionName) {
+            console.log("App Action Initiated: " + actionName);
+            
+            // 模擬震動 (Android APK 常見反饋)
+            if (window.navigator.vibrate) {
+                window.navigator.vibrate(40);
+            }
+            
+            // 這裡可以串接你的 n8n webhook 或 Google Sheets API
+            // 範例：alert("已執行：" + actionName);
+        }
+
+        console.log("Elite Taxi App UI - System Ready");
+    </script>
+</body>
+</html>
+```
